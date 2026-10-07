@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "landing": {
+      "type": "vh-celani-landing",
+      "settings": {}
+    }
+  },
+  "order": ["landing"]
+}
