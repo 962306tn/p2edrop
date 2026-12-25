@@ -68,6 +68,48 @@ Làm đủ các việc sau rồi mới viết plan. Ghi kết quả vào phần 
 6. **Hỏi người dùng** (dùng công cụ hỏi, gộp tối đa 4 câu một lượt) những gì còn thiếu trong mục
    "Câu hỏi mở" ở cuối prompt này. Không tự điền thay.
 
+# KỊCH BẢN ĐẦU VÀO: NGƯỜI DÙNG ĐANG CÓ GÌ
+Hệ agent không được mặc định bắt đầu từ con số không. Ở Bước 0, xác định kịch bản bằng cách hỏi người
+dùng và tự kiểm qua Shopify MCP (store, sản phẩm, đơn hàng), GemPages (trang, số liệu trang, bản đồ nhiệt)
+và số liệu tài khoản quảng cáo. Plan phải thiết kế orchestrator có bước phân loại này và một lộ trình
+riêng cho từng kịch bản.
+
+| Kịch bản | Đang có | Bỏ qua | Vẫn phải làm | Điểm bắt đầu |
+|---|---|---|---|---|
+| KB1 | Chưa có gì | Không | Toàn bộ A → E | A1 |
+| KB2 | Có sản phẩm, chưa có store | A1 | Kiểm tra nhanh sản phẩm theo tiêu chí A1, rồi A2, A3, A4, B, C, D, E | Kiểm tra sản phẩm |
+| KB3 | Có sản phẩm và store, chưa chạy ads | A1, dựng store từ đầu | Kiểm tra sản phẩm, A2 và A3 nếu chưa có, so offer hiện tại với đối thủ (A4), **audit store** thay cho dựng mới, C, D, E | Audit store |
+| KB4 | Có sản phẩm, store và số liệu ads | A1, dựng store, test từ đầu | Đọc số ads trước, chẩn đoán phễu, bổ sung A2/A3 còn thiếu, nhân bản mẫu đã ra đơn (TH4), sửa trang theo số liệu | Audit ads và phễu |
+| KB5 | Có store, cần sản phẩm tiếp theo | Dựng store | A1 có ràng buộc: hợp ngách, tệp khách và thương hiệu của store; rồi A2 → E | A1 có ràng buộc |
+| KB6 | Sản phẩm từng chạy được rồi gãy | A1 | Chẩn đoán vì sao gãy trước khi quyết định cứu hay bỏ | Chẩn đoán |
+
+Quy tắc chung cho các kịch bản đã có sẵn tài sản:
+- **Có sản phẩm rồi vẫn không được bỏ research.** A2 và A3 là đầu vào bắt buộc của EB Workflow và của
+  nguyên tắc bằng chứng. Nếu người dùng đã có tài liệu thì agent kiểm tra độ đủ theo mẫu SOP, chỉ bổ sung
+  phần thiếu, không làm lại phần đã có nguồn.
+- **Kiểm tra nhanh sản phẩm (KB2, KB3)**: chấm sản phẩm theo đúng tiêu chí A1 bằng dữ liệu Gethookd
+  (có ai đang chạy không, chạy bao lâu, bao nhiêu bên). Agent không có quyền bác sản phẩm của người
+  dùng, nhưng phải báo thẳng nếu bằng chứng cho thấy yếu (không ai chạy, thị trường bão hòa, rủi ro
+  chính sách, biên lợi nhuận không đủ cho CPA ở Mỹ) và để người dùng quyết định đi tiếp hay không.
+- **Audit store (KB3, KB4, KB5)**: không dựng lại nếu chưa có lý do. Chấm store hiện tại theo cùng
+  checklist ở mục B (thứ tự khối, tiêu đề, bằng chứng, offer, tốc độ, di động, thanh toán, pixel), so
+  với landing page của đối thủ top, rồi xếp việc cần sửa theo tác động ước tính. Mỗi đề xuất sửa kèm
+  bằng chứng. Sửa lớn thì chạy A/B bằng GemPages thay vì thay thẳng. Không ghi đè trang đang chạy khi
+  chưa có người duyệt và chưa lưu bản cũ.
+- **Dữ liệu sẵn có là bằng chứng hạng nhất**: đơn hàng, review của chính store, bản đồ nhiệt, số liệu
+  ads của người dùng có giá trị hơn dữ liệu đối thủ. Đưa vào sổ bằng chứng trước.
+- **Có số liệu ads (KB4)**: bắt đầu bằng bảng creative theo chi tiêu, CPA, tỷ lệ nhấp, thêm vào giỏ.
+  Xác định nghẽn ở creative, trang hay offer rồi mới chọn việc làm tiếp. Mẫu đã ra đơn đi theo TH4.
+- **Sản phẩm gãy (KB6)**: phân biệt bốn nguyên nhân bằng số liệu trước khi kết luận: creative hết tác
+  dụng (tần suất tăng, tỷ lệ nhấp giảm), đối thủ ra offer mạnh hơn (kiểm qua Gethookd), mùa vụ, hoặc
+  sự cố tài khoản, trang, nguồn hàng. Mỗi nguyên nhân có một hướng xử lý riêng; plan ghi rõ khi nào bỏ.
+- **Kịch bản lai**: người dùng có thể có một phần (ví dụ có sản phẩm và vài video, chưa có store).
+  Orchestrator lập danh sách tài sản đang có theo từng mục A → E, đánh dấu đủ, thiếu, cần kiểm lại,
+  rồi chỉ chạy các bước còn thiếu.
+
+Plan phải ghi cho từng kịch bản: đầu vào cần xin người dùng, các bước chạy theo thứ tự, bước nào bỏ
+và vì sao bỏ được, cổng duyệt, và ước tính thời gian đến lúc có quảng cáo đầu tiên.
+
 # PHẠM VI HỆ AGENT CẦN LẬP PLAN
 
 ## A. Tìm và chọn sản phẩm
@@ -248,16 +290,18 @@ Viết bằng tiếng Việt, markdown có cấu trúc, gồm đúng các phần
 4. Quy chuẩn bằng chứng và rubric chấm điểm
 5. Quy trình video cho TH1–TH5
 6. Khung test ads và cây quyết định
-7. Lộ trình xây theo giai đoạn (mỗi giai đoạn có sản phẩm bàn giao và cách nghiệm thu bằng một
+7. Lộ trình vận hành cho từng kịch bản đầu vào KB1–KB6
+8. Lộ trình xây theo giai đoạn (mỗi giai đoạn có sản phẩm bàn giao và cách nghiệm thu bằng một
    sản phẩm thật chạy thử từ đầu đến cuối)
-8. Rủi ro (chính sách quảng cáo, bản quyền, claim, mã bên thứ ba) và cách giảm
-9. Giả định còn treo và câu hỏi cần người dùng trả lời
+9. Rủi ro (chính sách quảng cáo, bản quyền, claim, mã bên thứ ba) và cách giảm
+10. Giả định còn treo và câu hỏi cần người dùng trả lời
 
 Mỗi quyết định trong plan ghi kèm bằng chứng hoặc nhãn `[GIẢ ĐỊNH]`.
 
 # CÂU HỎI MỞ (hỏi người dùng ở Bước 0 nếu chưa có câu trả lời)
 1. Nếu sản phẩm đạt sau 3 ngày test thì được tăng ngân sách lên tối đa bao nhiêu?
-2. Ngách đang nhắm và khoảng giá bán?
+2. Đang ở kịch bản nào (KB1–KB6): đã có sản phẩm, store, số liệu ads chưa? Nếu có thì cho đường dẫn store,
+   sản phẩm, giá bán. Nếu chưa có sản phẩm thì ngách và khoảng giá bán muốn nhắm?
 3. Hồ sơ sản phẩm cho EB Workflow (thương hiệu, cơ chế, avatar, lời khách hàng) đã có chưa hay agent dựng từ đầu?
 4. Đã có store Shopify và tài khoản quảng cáo chưa, agent được đọc số ads qua đâu?
 5. Công cụ tạo ảnh và video đang dùng, hạn mức chi mỗi video?
@@ -368,7 +412,7 @@ Sẵn có, không cần repo: Shopify MCP và GemPages MCP (dựng trang, phễu
 
 ## 3. Hiện trạng và điểm còn mở
 
-1. **Gethookd MCP** chưa đăng nhập trong phiên soạn prompt này, nên em chưa xem được danh sách tool. Prompt yêu cầu agent tự liệt kê tool ở Bước 0 thay vì viết sẵn tên tool.
+1. **Gethookd MCP** có sẵn trong Claude Code trên máy người dùng (theo người dùng), nhưng chưa đăng nhập trong phiên soạn prompt này nên em chưa xem được danh sách tool. Prompt yêu cầu agent tự liệt kê tool ở Bước 0 thay vì viết sẵn tên tool. Chạy prompt trong terminal đó.
 2. **"omni-director"**: đã xác nhận là `tomatoparkdao/omniailab-ai-director` (528 sao).
 3. **Hai model chấm điểm**: GPT-6.3 Astra, mã API `gpt-6.3-astra` theo tài liệu của OpenAI. Gemini 4 Carbon, mã `gemini-4-carbon` theo các cổng API bên thứ ba; em chưa đối chiếu được với tài liệu chính thức của Google. Phiên soạn prompt này không gọi được model nào trong hai model: không có key, không có MCP tương ứng, và mạng của phiên chặn máy chủ OpenAI. Prompt vì thế giao việc kiểm tra và gọi thử cho Bước 0.
 4. **EB Workflow**: đã đọc Google Doc và tóm tắt vào mục D của prompt. Đường dẫn không ghi ở đây vì repo này công khai.
