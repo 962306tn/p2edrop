@@ -15,8 +15,8 @@ Plan phải đủ chi tiết để một phiên khác thực thi từng giai đo
 
 # BỐI CẢNH ĐÃ CHỐT
 - Thị trường: **Mỹ (US)**, quảng cáo Meta, store Shopify.
-- Ngân sách test: **50 USD cho mỗi sản phẩm** (hiểu là tổng cho một lượt test; hỏi lại nếu người dùng
-  nói là theo ngày).
+- Ngân sách test: **50 USD mỗi ngày cho mỗi sản phẩm** (người dùng đã xác nhận). Số ngày test tối đa
+  chưa chốt, hỏi ở Bước 0.
 - Model chấm điểm: **GPT-6.3 Astra** (OpenAI) và **Gemini 4 Carbon** (Google).
 - Chuỗi video: rea-video → EB Concept Extraction Workflow → omniailab-ai-director.
 - Chưa chốt: ngách, khoảng giá bán. Hỏi ở Bước 0.
@@ -185,24 +185,29 @@ Với mỗi trường hợp, plan ghi: tiêu chí chọn mẫu, số mẫu tối
 số biến thể sinh ra từ một mẫu, và cách đặt tên file để truy ngược về mẫu gốc.
 
 ## E. Ads
-Ràng buộc: thị trường Mỹ, **50 USD cho một lượt test sản phẩm**. Với mức này, lượt test đầu là
-**test sàng lọc**: đủ để loại creative và trang yếu, không đủ để kết luận sản phẩm thắng hay thua.
+Ràng buộc: thị trường Mỹ, **50 USD mỗi ngày cho một sản phẩm**. Số ngày test tối đa chưa chốt;
+khung dưới đây giả định 3 ngày (150 USD), plan phải hỏi lại và chỉnh theo câu trả lời.
 
 Khung khởi điểm dưới đây là `[GIẢ ĐỊNH]`. Plan phải kiểm lại bằng tài liệu Meta và số liệu tài khoản
 của người dùng, rồi giữ, sửa hoặc thay:
-- **Cấu trúc**: 1 chiến dịch, 1 nhóm quảng cáo, nhắm rộng toàn Mỹ, tối ưu theo lượt mua.
-  Không chia nhiều nhóm vì 50 USD chia ra thì mỗi nhóm không đủ dữ liệu để đọc.
-- **Creative**: 3–4 video trong nhóm đó, mỗi video một góc bán hoặc một hook khác nhau rõ rệt,
+- **Cấu trúc**: 1 chiến dịch, 1 nhóm quảng cáo 50 USD mỗi ngày, nhắm rộng toàn Mỹ, tối ưu theo lượt mua.
+  Không chia nhiều nhóm: 50 USD mỗi ngày chia ra thì mỗi nhóm không đủ dữ liệu để đọc. Plan đánh giá
+  phương án thay thế là 2 nhóm 25 USD theo hai góc bán, và nói rõ vì sao chọn hay loại.
+- **Creative**: 4–6 video trong nhóm đó, phủ 2–3 góc bán, mỗi góc 2 hook khác nhau rõ rệt,
   cùng một landing page và một offer, để khác biệt kết quả quy được về creative.
-- **Ngân sách và thời gian**: 25 USD mỗi ngày trong 2 ngày. Đọc số khi tiêu hết 50 USD hoặc sau 48 giờ.
-  Dạng drama dài có thể đến ngày thứ hai mới tiêu tiền, nên không tắt trong 24 giờ đầu trừ khi lỗi.
-- **Đọc gì**: nếu CPA hòa vốn (A3) từ 25 USD trở lên thì 50 USD mua được nhiều nhất 1–2 đơn, số đơn
-  lúc này là nhiễu. Đọc theo thứ tự: chi phí mỗi lượt thêm vào giỏ, chi phí mỗi lượt bắt đầu thanh toán,
+- **Ba mốc đọc số**:
+  - Sau 24 giờ (khoảng 50 USD): chỉ kiểm lỗi kỹ thuật (pixel, sự kiện, quảng cáo bị từ chối, trang hỏng).
+    Không tắt creative vì hiệu quả ở mốc này; dạng drama dài có thể đến ngày thứ hai mới tiêu tiền.
+  - Sau 48 giờ (khoảng 100 USD): tắt creative đã tiêu đáng kể mà không có lượt thêm vào giỏ.
+    Nếu cả nhóm có nhấp mà gần như không thêm vào giỏ thì dừng để sửa trang và offer trước khi tiêu tiếp.
+  - Sau 72 giờ (khoảng 150 USD): quyết định về sản phẩm ở vòng này.
+- **Đọc gì**: so tổng chi với CPA hòa vốn (A3). Nếu 150 USD chưa bằng 3 lần CPA hòa vốn thì số đơn còn
+  là nhiễu, đọc theo thứ tự: chi phí mỗi lượt thêm vào giỏ, chi phí mỗi lượt bắt đầu thanh toán,
   tỷ lệ nhấp, tỷ lệ giữ 3 giây đầu; có đơn là tín hiệu cộng thêm.
-- **Ba kết cục**: (1) có đơn hoặc chi phí thêm vào giỏ trong ngưỡng → sang vòng 2 với ngân sách lớn hơn
-  do người dùng duyệt, kèm 3–5 biến thể của creative tốt nhất; (2) có nhấp nhưng gần như không thêm vào
-  giỏ → lỗi ở trang hoặc offer, đi lại phễu, sửa tiêu đề, không kết luận creative kém;
-  (3) không ai nhấp → lỗi ở hook, thay hook, giữ thân bài.
+- **Ba kết cục**: (1) có đơn với CPA quanh mức hòa vốn, hoặc chi phí thêm vào giỏ trong ngưỡng → giữ
+  creative tốt nhất, thêm 3–5 biến thể của nó, đề xuất mức tăng ngân sách để người dùng duyệt;
+  (2) có nhấp nhưng gần như không thêm vào giỏ → lỗi ở trang hoặc offer, đi lại phễu, sửa tiêu đề,
+  không kết luận creative kém; (3) không ai nhấp → lỗi ở hook, thay hook, giữ thân bài.
 - Plan phải đặt ngưỡng bằng số cho từng kết cục, tính từ giá bán và CPA hòa vốn, và nói rõ mức ngân
   sách tối thiểu để có kết luận về sản phẩm (ghi chú Off-fan nhắc mức 200–300 USD, là lời kể).
 
@@ -251,7 +256,7 @@ Viết bằng tiếng Việt, markdown có cấu trúc, gồm đúng các phần
 Mỗi quyết định trong plan ghi kèm bằng chứng hoặc nhãn `[GIẢ ĐỊNH]`.
 
 # CÂU HỎI MỞ (hỏi người dùng ở Bước 0 nếu chưa có câu trả lời)
-1. 50 USD là tổng cho một lượt test hay mỗi ngày? Nếu lượt sàng lọc đạt thì vòng 2 được tối đa bao nhiêu?
+1. Test tối đa bao nhiêu ngày ở mức 50 USD mỗi ngày trước khi phải quyết định? Nếu đạt thì được tăng lên tối đa bao nhiêu?
 2. Ngách đang nhắm và khoảng giá bán?
 3. Hồ sơ sản phẩm cho EB Workflow (thương hiệu, cơ chế, avatar, lời khách hàng) đã có chưa hay agent dựng từ đầu?
 4. Đã có store Shopify và tài khoản quảng cáo chưa, agent được đọc số ads qua đâu?
@@ -367,5 +372,5 @@ Sẵn có, không cần repo: Shopify MCP và GemPages MCP (dựng trang, phễu
 2. **"omni-director"**: đã xác nhận là `tomatoparkdao/omniailab-ai-director` (528 sao).
 3. **Hai model chấm điểm**: GPT-6.3 Astra, mã API `gpt-6.3-astra` theo tài liệu của OpenAI. Gemini 4 Carbon, mã `gemini-4-carbon` theo các cổng API bên thứ ba; em chưa đối chiếu được với tài liệu chính thức của Google. Phiên soạn prompt này không gọi được model nào trong hai model: không có key, không có MCP tương ứng, và mạng của phiên chặn máy chủ OpenAI. Prompt vì thế giao việc kiểm tra và gọi thử cho Bước 0.
 4. **EB Workflow**: đã đọc Google Doc và tóm tắt vào mục D của prompt. Đường dẫn không ghi ở đây vì repo này công khai.
-5. **Ngân sách 50 USD**: prompt coi là tổng cho một lượt test sàng lọc. Khung test trong mục E là giả định khởi điểm, chưa kiểm bằng số liệu tài khoản.
+5. **Ngân sách**: 50 USD mỗi ngày cho một sản phẩm (đã xác nhận). Số ngày test tối đa chưa chốt; khung trong mục E giả định 3 ngày và là giả định khởi điểm, chưa kiểm bằng số liệu tài khoản.
 6. Các con số trong ghi chú Off-fan là lời kể, chưa có báo cáo ads đối chiếu. Prompt coi chúng là giả thuyết khởi điểm.
