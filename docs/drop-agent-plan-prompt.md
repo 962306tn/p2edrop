@@ -38,6 +38,45 @@ Plan phải đủ chi tiết để một phiên khác thực thi từng giai đo
    điểm xếp hạng của công cụ) và ghi là ước lượng.
 6. Số liệu do người khác kể lại (ghi chú Off-fan 19/12/2026) là giả thuyết khởi điểm, không phải chuẩn.
 
+# NGUYÊN TẮC SỐ 2: KHÂU NÀO CŨNG CÓ AUDIT
+Không khâu nào được chuyển kết quả sang khâu sau khi chưa qua audit. Áp dụng cho mọi khâu, không
+riêng khâu viết content.
+
+1. **Tách người làm và người soát**: agent tạo ra kết quả không tự audit kết quả của mình. Audit do
+   một agent khác thực hiện, chỉ nhận đầu ra và checklist, không nhận lập luận của agent làm.
+2. **Mỗi khâu có checklist audit riêng**, viết sẵn trong plan, từng mục trả lời được ĐẠT hoặc KHÔNG ĐẠT
+   kèm dẫn chứng. Không dùng tiêu chí cảm tính kiểu "trông ổn".
+3. **Audit kiểm ba lớp**: (a) bằng chứng: mọi nhận định có `evidence_id` và nguồn mở lại được, auditor
+   mở thử một mẫu ngẫu nhiên các nguồn; (b) đúng đắn: số liệu tính lại khớp, không mâu thuẫn với khâu
+   trước; (c) đủ: đầu ra có đủ các trường mà khâu sau cần.
+4. **Kết quả audit**: ĐẠT, ĐẠT CÓ ĐIỀU KIỆN (ghi rõ điều kiện), hoặc KHÔNG ĐẠT. Không đạt thì trả về
+   agent làm kèm danh sách lỗi cụ thể. Sau 2 vòng sửa vẫn không đạt thì dừng và chuyển người quyết định.
+5. **Sổ audit** `audit/log.jsonl`: mỗi dòng ghi khâu, phiên bản đầu ra, checklist đã dùng, kết quả từng
+   mục, ai audit, thời điểm. Mọi sản phẩm cuối (trang, video, chiến dịch) truy ngược được về các lần
+   audit đã qua.
+6. **Audit không thay người duyệt**: các cổng cần người duyệt vẫn giữ nguyên. Audit chạy trước, người
+   duyệt nhận kết quả kèm báo cáo audit.
+7. **Audit chính hệ audit**: định kỳ lấy mẫu các lần đã ĐẠT để người soát lại, và đối chiếu với kết quả
+   ads thật; checklist nào cho qua thứ kém thì sửa checklist.
+
+Bảng audit tối thiểu theo khâu (plan phải viết đầy đủ checklist cho từng dòng):
+
+| Khâu | Audit kiểm gì |
+|---|---|
+| A1 Tìm sản phẩm | Tín hiệu thắng có nguồn Gethookd mở lại được; tiêu chí chấm áp dụng nhất quán; không bỏ sót rủi ro chính sách, bản quyền |
+| A2 Research | Mỗi insight đủ 3 trích dẫn thật có URL; trích dẫn đúng nguyên văn; không suy diễn quá bằng chứng |
+| A3 SOP sản phẩm | Giá vốn, phí, biên lợi nhuận, CPA hòa vốn tính lại khớp; mỗi claim có nguồn; danh sách claim cấm đầy đủ |
+| A4 Offer | Bảng đối thủ đủ số lượng, có ảnh chụp và ngày; biên lợi nhuận từng phương án tính lại khớp |
+| B Store | Đi hết phễu trên di động; chính tả; tốc độ; pixel và sự kiện bắn đúng; thanh toán thử; copy trên trang khớp SOP và offer |
+| C Hook, copy, kịch bản | Mỗi dòng có khuôn nguồn và ad id; không chép nguyên văn đối thủ; claim nằm trong danh sách được phép; đã qua 2 lượt chấm ngoài; đúng chính sách quảng cáo |
+| D1 Bóc mẫu (rea-video) | Số cảnh, mốc thời gian, lời thoại khớp video gốc khi đối chiếu mẫu ngẫu nhiên |
+| D2 Viết lại (EB Workflow) | Đủ mọi beat, đúng thứ tự, đúng thời lượng so với blueprint; nội dung thay vào có `evidence_id` |
+| D3 Brief và storyboard | Brief đủ hành động, nét mặt, bối cảnh theo mốc thời gian; ảnh không giả; nhân vật, bối cảnh, sản phẩm nhất quán giữa các cảnh |
+| D4 Video thành phẩm | Khớp storyboard và kịch bản; sản phẩm hiển thị đúng; lời và phụ đề đúng; độ giống mẫu gốc dưới ngưỡng; không dính tài sản của đối thủ |
+| E1 Dựng chiến dịch | Cấu trúc, ngân sách, đối tượng, tên gọi đúng plan; link và UTM đúng; creative đúng phiên bản đã audit |
+| E2 Đọc số và đề xuất | Số liệu trích đúng từ tài khoản; áp dụng đúng cây quyết định; đề xuất không vượt ngân sách đã duyệt |
+| Phân loại kịch bản đầu vào | Kết luận KB1–KB6 khớp với dữ liệu thật trong Shopify, GemPages và tài khoản ads |
+
 # BƯỚC 0: KHẢO SÁT TRƯỚC KHI LẬP PLAN
 Làm đủ các việc sau rồi mới viết plan. Ghi kết quả vào phần "Hiện trạng" của plan.
 
@@ -274,10 +313,11 @@ ghi chú Off-fan được coi là giả thuyết), không trả lời chung chun
 # KIẾN TRÚC CẦN ĐỀ XUẤT TRONG PLAN
 - Sơ đồ orchestrator và các subagent (gợi ý: product-scout, product-researcher, offer-analyst,
   store-builder, hook-miner, copywriter, external-scorer, video-reverser, script-rewriter, director,
-  ads-analyst, evidence-auditor). Mỗi agent: nhiệm vụ, tool được phép, đầu vào, đầu ra, tiêu chí xong.
-- `evidence-auditor` chạy sau mọi agent tạo nội dung, có quyền chặn đầu ra thiếu bằng chứng.
+  ads-analyst, auditor). Mỗi agent: nhiệm vụ, tool được phép, đầu vào, đầu ra, tiêu chí xong.
+- `auditor` chạy sau **mọi** khâu theo Nguyên tắc số 2, độc lập với agent làm, có quyền chặn đầu ra.
+  Plan quyết định dùng một auditor chung nạp checklist theo khâu hay nhiều auditor chuyên biệt, và nêu lý do.
 - Cấu trúc thư mục dữ liệu cho mỗi sản phẩm (research, sop, offer, hooks, scripts, storyboard, video,
-  ads, evidence) và sơ đồ dữ liệu của từng file chính.
+  ads, evidence, audit) và sơ đồ dữ liệu của từng file chính.
 - Các cổng cần người duyệt: chọn sản phẩm, chốt offer, đăng store, duyệt storyboard lô đầu, tiêu tiền ads.
 - Bảng chọn repo cuối cùng: dùng gì, cho bước nào, cài thế nào, thay thế bằng gì nếu hỏng.
 - Ước tính chi phí vận hành cho một sản phẩm (token, tạo ảnh và video, công cụ trả phí).
@@ -287,7 +327,7 @@ Viết bằng tiếng Việt, markdown có cấu trúc, gồm đúng các phần
 1. Hiện trạng (kết quả Bước 0, kèm bảng tool Gethookd)
 2. Kiến trúc và luồng dữ liệu
 3. Đặc tả từng agent/skill
-4. Quy chuẩn bằng chứng và rubric chấm điểm
+4. Quy chuẩn bằng chứng, rubric chấm điểm, và checklist audit cho từng khâu
 5. Quy trình video cho TH1–TH5
 6. Khung test ads và cây quyết định
 7. Lộ trình vận hành cho từng kịch bản đầu vào KB1–KB6
