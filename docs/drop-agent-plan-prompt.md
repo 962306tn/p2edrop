@@ -15,8 +15,8 @@ Plan phải đủ chi tiết để một phiên khác thực thi từng giai đo
 
 # BỐI CẢNH ĐÃ CHỐT
 - Thị trường: **Mỹ (US)**, quảng cáo Meta, store Shopify.
-- Ngân sách test: **50 USD mỗi ngày cho mỗi sản phẩm** (người dùng đã xác nhận). Số ngày test tối đa
-  chưa chốt, hỏi ở Bước 0.
+- Ngân sách test: **50 USD mỗi ngày cho mỗi sản phẩm, tối đa 3 ngày (150 USD)** (người dùng đã
+  xác nhận).
 - Model chấm điểm: **GPT-6.3 Astra** (OpenAI) và **Gemini 4 Carbon** (Google).
 - Chuỗi video: rea-video → EB Concept Extraction Workflow → omniailab-ai-director.
 - Chưa chốt: ngách, khoảng giá bán. Hỏi ở Bước 0.
@@ -185,8 +185,8 @@ Với mỗi trường hợp, plan ghi: tiêu chí chọn mẫu, số mẫu tối
 số biến thể sinh ra từ một mẫu, và cách đặt tên file để truy ngược về mẫu gốc.
 
 ## E. Ads
-Ràng buộc: thị trường Mỹ, **50 USD mỗi ngày cho một sản phẩm**. Số ngày test tối đa chưa chốt;
-khung dưới đây giả định 3 ngày (150 USD), plan phải hỏi lại và chỉnh theo câu trả lời.
+Ràng buộc: thị trường Mỹ, **50 USD mỗi ngày cho một sản phẩm, tối đa 3 ngày (150 USD)**.
+Ngân sách và số ngày đã được người dùng chốt; phần còn lại của khung là giả định.
 
 Khung khởi điểm dưới đây là `[GIẢ ĐỊNH]`. Plan phải kiểm lại bằng tài liệu Meta và số liệu tài khoản
 của người dùng, rồi giữ, sửa hoặc thay:
@@ -256,7 +256,7 @@ Viết bằng tiếng Việt, markdown có cấu trúc, gồm đúng các phần
 Mỗi quyết định trong plan ghi kèm bằng chứng hoặc nhãn `[GIẢ ĐỊNH]`.
 
 # CÂU HỎI MỞ (hỏi người dùng ở Bước 0 nếu chưa có câu trả lời)
-1. Test tối đa bao nhiêu ngày ở mức 50 USD mỗi ngày trước khi phải quyết định? Nếu đạt thì được tăng lên tối đa bao nhiêu?
+1. Nếu sản phẩm đạt sau 3 ngày test thì được tăng ngân sách lên tối đa bao nhiêu?
 2. Ngách đang nhắm và khoảng giá bán?
 3. Hồ sơ sản phẩm cho EB Workflow (thương hiệu, cơ chế, avatar, lời khách hàng) đã có chưa hay agent dựng từ đầu?
 4. Đã có store Shopify và tài khoản quảng cáo chưa, agent được đọc số ads qua đâu?
@@ -372,5 +372,5 @@ Sẵn có, không cần repo: Shopify MCP và GemPages MCP (dựng trang, phễu
 2. **"omni-director"**: đã xác nhận là `tomatoparkdao/omniailab-ai-director` (528 sao).
 3. **Hai model chấm điểm**: GPT-6.3 Astra, mã API `gpt-6.3-astra` theo tài liệu của OpenAI. Gemini 4 Carbon, mã `gemini-4-carbon` theo các cổng API bên thứ ba; em chưa đối chiếu được với tài liệu chính thức của Google. Phiên soạn prompt này không gọi được model nào trong hai model: không có key, không có MCP tương ứng, và mạng của phiên chặn máy chủ OpenAI. Prompt vì thế giao việc kiểm tra và gọi thử cho Bước 0.
 4. **EB Workflow**: đã đọc Google Doc và tóm tắt vào mục D của prompt. Đường dẫn không ghi ở đây vì repo này công khai.
-5. **Ngân sách**: 50 USD mỗi ngày cho một sản phẩm (đã xác nhận). Số ngày test tối đa chưa chốt; khung trong mục E giả định 3 ngày và là giả định khởi điểm, chưa kiểm bằng số liệu tài khoản.
+5. **Ngân sách**: 50 USD mỗi ngày cho một sản phẩm (đã xác nhận). Tối đa 3 ngày, tức 150 USD (đã xác nhận). Cấu trúc chiến dịch và các mốc đọc số trong mục E là giả định khởi điểm, chưa kiểm bằng số liệu tài khoản.
 6. Các con số trong ghi chú Off-fan là lời kể, chưa có báo cáo ads đối chiếu. Prompt coi chúng là giả thuyết khởi điểm.
