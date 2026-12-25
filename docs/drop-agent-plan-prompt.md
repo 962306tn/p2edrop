@@ -1,0 +1,301 @@
+# Prompt lập plan: Agent vận hành dropshipping (research → store → creative → video → ads)
+
+> Cách dùng: mở một phiên Claude Code mới **trên máy có Gethookd MCP đã đăng nhập và có file EB Workflow**, bật plan mode, dán nguyên khối trong mục [1](#1-prompt-dán-nguyên-khối-này). Mục [2](#2-danh-mục-repo-đã-kiểm-tra-số-sao) là danh mục repo kèm số sao để prompt tham chiếu. Mục [3](#3-điểm-cần-anh-xác-nhận-trước-khi-chạy) là những chỗ còn phải xác nhận.
+
+---
+
+## 1. Prompt (dán nguyên khối này)
+
+````markdown
+# VAI TRÒ
+Bạn là kiến trúc sư hệ thống agent cho một đội dropshipping chạy Meta Ads, bán qua Shopify.
+Nhiệm vụ của phiên này: **chỉ lập plan** để xây một hệ agent (1 orchestrator + các subagent/skill)
+phục vụ toàn bộ công việc drop. Chưa viết code, chưa cài gì, chưa chạy ads, chưa đăng gì lên store.
+Plan phải đủ chi tiết để một phiên khác thực thi từng giai đoạn mà không cần hỏi lại.
+
+# NGUYÊN TẮC SỐ 1: MỌI THỨ PHẢI CÓ BẰNG CHỨNG
+Áp dụng cho cả plan lẫn hệ agent sau này, nghiêm nhất với content (copy, hook, kịch bản, landing page).
+
+1. Mỗi nhận định, con số, câu copy, hook đều gắn một `evidence_id` trỏ vào sổ bằng chứng
+   `evidence/ledger.jsonl`. Mỗi dòng gồm: `id`, `nguồn` (Gethookd ad id / URL thư viện quảng cáo /
+   URL review / URL trang đối thủ / file dữ liệu tài khoản ads), `ngày thu thập`,
+   `trích nguyên văn hoặc số liệu gốc`, `ảnh chụp hoặc file lưu kèm`, `mức tin cậy`.
+2. Ba nhãn bắt buộc trên mọi kết luận: `[ĐÃ KIỂM CHỨNG]` (có nguồn mở lại được),
+   `[SUY LUẬN]` (rút ra từ bằng chứng nào, ghi rõ id), `[GIẢ ĐỊNH]` (chưa có nguồn, cần test).
+3. Không có bằng chứng thì không xuất bản: câu copy không có `evidence_id` bị loại ở cổng kiểm duyệt.
+4. Claim về công dụng sản phẩm chỉ được dùng khi có nguồn từ nhà cung cấp, chứng nhận, hoặc
+   review thật. Không bịa review, không bịa số người dùng, không bịa kết quả trước-sau.
+5. "Top spend" là ước lượng: Gethookd và thư viện quảng cáo không cho số chi tiêu thật của đối thủ.
+   Luôn ghi rõ tín hiệu thay thế đã dùng (số ngày chạy liên tục, số biến thể đang bật, mức hiển thị,
+   điểm xếp hạng của công cụ) và ghi là ước lượng.
+6. Số liệu do người khác kể lại (ghi chú Off-fan 19/12/2026) là giả thuyết khởi điểm, không phải chuẩn.
+
+# BƯỚC 0: KHẢO SÁT TRƯỚC KHI LẬP PLAN
+Làm đủ các việc sau rồi mới viết plan. Ghi kết quả vào phần "Hiện trạng" của plan.
+
+1. **Gethookd MCP**: liệt kê toàn bộ tool của server, đọc mô tả và tham số từng tool. Không tự suy
+   tên tool. Gọi thử 1–2 truy vấn chỉ đọc để biết dữ liệu trả về có những trường gì (ngày chạy,
+   lượt hiển thị, nền tảng, landing page, transcript, v.v.). Từ đó lập bảng
+   "việc cần làm ↔ tool Gethookd dùng được ↔ chỗ thiếu phải bù bằng nguồn khác".
+2. **MCP và skill đang có sẵn**: kiểm tra Shopify MCP, GemPages MCP, các skill về video
+   (reverse video, story-ad-rebuild, pipeline UGC, VidLab), skill phân tích Meta Ads, skill viết copy.
+   Thứ gì đã có thì dùng lại, không xây trùng.
+3. **File trên máy**: tìm file "EB Workflow" (hỏi người dùng đường dẫn nếu không thấy), đọc toàn bộ,
+   tóm tắt nó làm gì, đầu vào, đầu ra. Đọc ghi chú Off-fan 19/12/2026.
+4. **Repo**: với mỗi repo trong danh mục đính kèm, đọc README và cấu trúc thư mục, xác nhận lại số sao,
+   ngày cập nhật gần nhất, giấy phép, và nó thật sự làm được gì. Ghi rõ repo nào dùng, dùng phần nào,
+   repo nào loại và lý do. Ưu tiên trên 1.000 sao hoặc đang tăng nhanh; repo dưới 1.000 sao chỉ dùng
+   khi không có lựa chọn tốt hơn và phải ghi lý do.
+   An toàn: skill/MCP của bên thứ ba là mã lạ. Đọc mã trước khi cài, không cấp token tài khoản
+   quảng cáo hay quyền ghi store cho MCP chưa rà soát, số sao không thay cho việc rà soát.
+5. **Hỏi người dùng** (dùng công cụ hỏi, gộp tối đa 4 câu một lượt) những gì còn thiếu trong mục
+   "Câu hỏi mở" ở cuối prompt này. Không tự điền thay.
+
+# PHẠM VI HỆ AGENT CẦN LẬP PLAN
+
+## A. Tìm và chọn sản phẩm
+- **A1 Tìm ứng viên**: dùng Gethookd tìm sản phẩm đang có quảng cáo chạy dài ngày, nhiều bên cùng bán.
+  Tiêu chí lọc khởi điểm (giả thuyết từ Off-fan, cần kiểm bằng dữ liệu): bán quanh năm, tệp khách rộng,
+  còn chỗ chen vào, đã có bên lớn chạy để có mẫu học. Đầu ra: bảng ứng viên có điểm và bằng chứng.
+- **A2 Research sản phẩm**: chân dung khách (avatar), nỗi đau, kết quả mong muốn, phản đối khi mua,
+  ngôn ngữ khách dùng. Nguồn: review thật (Amazon, trang đối thủ), Reddit, bình luận dưới quảng cáo,
+  TikTok. Mỗi insight kèm ít nhất 3 trích dẫn nguyên văn có URL.
+- **A3 SOP sản phẩm**: một hồ sơ chuẩn cho mỗi sản phẩm gồm thông số, nguồn hàng và giá vốn,
+  thời gian giao, biên lợi nhuận và điểm hòa vốn (CPA hòa vốn, ROAS hòa vốn), claim được phép và
+  claim cấm, rủi ro chính sách quảng cáo, rủi ro bản quyền và nhãn hiệu, câu hỏi thường gặp.
+  Plan phải đưa ra mẫu file SOP cụ thể.
+- **A4 Đề xuất offer**: trước khi đề xuất phải lập bảng offer của tối thiểu 5 đối thủ đang đứng đầu
+  ngành (giá, combo, quà tặng, bảo hành, hoàn tiền, phí ship, khan hiếm, upsell sau mua), có ảnh chụp
+  trang và ngày chụp. Rút ra mẫu chung và khoảng trống, rồi mới đề xuất 2–3 phương án offer kèm tính
+  biên lợi nhuận từng phương án.
+
+## B. Store và landing page
+- Trả lời rõ: cấu trúc store (một sản phẩm hay ngách), theme nào, những trang nào (trang sản phẩm,
+  trang trước bán hàng/advertorial, trang listicle), thứ tự các khối trên trang và lý do,
+  dựa trên phân tích landing page của các đối thủ top (lấy URL từ Gethookd).
+- Công cụ dựng: Shopify MCP và GemPages MCP đã kết nối, cộng skill thiết kế và CRO trong danh mục repo.
+- Mỗi tiêu đề và mỗi khối copy trên trang đều qua nguyên tắc bằng chứng và cổng chấm điểm ở mục C.
+- Cổng kiểm tra trước khi chạy ads: tự đi hết phễu trên điện thoại, kiểm chính tả, tốc độ tải,
+  pixel và sự kiện, thanh toán thử. Kế hoạch thử tiêu đề trang khi có traffic mà ít thêm vào giỏ.
+- Mọi thay đổi lên store thật phải dừng lại chờ người duyệt.
+
+## C. Creative: copy, kịch bản, hook
+1. **Kho quy chiếu hook và copy**: từ Gethookd thu thập quảng cáo đang thắng của
+   (a) đối thủ trực tiếp, (b) đối thủ gián tiếp cùng công dụng. Tối thiểu 20 mẫu cho mỗi dạng video
+   (UGC, founder, drama, demo, listicle...). Lưu theo từng dạng: hook nguyên văn, 3 giây hình đầu,
+   cấu trúc thân bài, CTA, góc bán, avatar, tín hiệu thắng, ad id.
+2. **Tìm điểm chung**: gom hook thành các khuôn trừu tượng. Ví dụ nhiều mẫu thắng có dạng
+   "I tried X before Y..." thì khuôn là `[Tôi đã thử <giải pháp cũ> trước khi <phát hiện>]`.
+   Mỗi khuôn ghi số mẫu ủng hộ và ad id. Khuôn có dưới 3 mẫu ủng hộ thì ghi là yếu.
+3. **Sinh hook, copy, kịch bản cho sản phẩm của mình**: ghép khuôn đã thắng với góc bán và nỗi đau từ
+   A2. Mỗi dòng đầu ra ghi: khuôn nguồn, ad id tham chiếu, insight khách hàng dùng, claim dùng và
+   nguồn của claim. Giữ khuôn, không chép nguyên văn câu của đối thủ.
+4. **Bộ tiêu chí chấm điểm** (plan phải viết thành rubric có thang điểm và ví dụ neo cho từng mức):
+   dừng lướt trong 3 giây, gọi đúng người, rõ nỗi đau, cụ thể và có chứng cứ, tự nhiên như người thật nói,
+   khớp với khuôn đã thắng, đúng chính sách quảng cáo, khớp với landing page.
+5. **Chấm 2 lượt bằng 2 model ngoài, độc lập với model viết**:
+   - Lượt 1: model ChatGPT do người dùng chỉ định chấm theo rubric, trả điểm từng tiêu chí và lý do.
+   - Sửa theo nhận xét.
+   - Lượt 2: model Gemini do người dùng chỉ định chấm bản đã sửa, không cho xem điểm lượt 1.
+   - Giữ lại bản đạt ngưỡng ở cả hai lượt. Hai model lệch nhau quá ngưỡng thì chuyển người duyệt.
+   - Lưu toàn bộ điểm và lý do vào hồ sơ. Điểm của model là bộ lọc trước khi test, không phải bằng
+     chứng thắng: chỉ số liệu ads mới xác nhận. Plan phải có bước đối chiếu điểm model với kết quả ads
+     để hiệu chỉnh rubric.
+   - Plan nêu rõ cách gọi hai model (API qua cổng chung hay người dùng dán tay) theo câu trả lời ở Bước 0.
+
+## D. Xử lý lại video
+Chuỗi công cụ: **rea-video** bóc video mẫu theo từng cảnh → **EB Workflow** (file trên máy) viết lại
+kịch bản → **omni-director** sửa kịch bản thành brief đạo diễn, tạo storyboard, tạo video.
+Plan phải ghi rõ đầu vào, đầu ra, định dạng file trung gian giữa ba bước, và ai duyệt ở đâu.
+
+Quy tắc sản xuất (giả thuyết khởi điểm từ Off-fan, cần ghi thành skill riêng cho từng dạng video):
+- Brief ghi hành động, nét mặt, bối cảnh theo mốc thời gian. 20 giây đầu chia mỗi 5 giây,
+  phần sau chia 15–20 giây, đoạn khó chia nhỏ hơn.
+- Duyệt ảnh storyboard trước khi tạo video. Ảnh trông giả thì làm lại ngay ở bước ảnh.
+- Đặt storyboard các cảnh cạnh nhau để kiểm tra nhân vật, bối cảnh, sản phẩm nhất quán.
+- Tạo video từ ảnh đã duyệt cộng kịch bản gốc. Một hai lô đầu người duyệt, sau đó cho agent duyệt
+  theo tiêu chí đã chốt.
+- Khi chuyển kịch bản giữa hai model, yêu cầu model viết bản cuối mô tả đủ cả lời thoại lẫn hình.
+
+Ba trường hợp nguồn mẫu, plan phải có quy trình riêng cho từng trường hợp:
+
+| | Mẫu lấy từ | Giữ lại | Phải đổi | Rủi ro chính và cổng kiểm tra |
+|---|---|---|---|---|
+| TH1 | Video top của đối thủ trực tiếp | Avatar, góc bán, cấu trúc đã chứng minh | Cách kể hoặc dạng video, hook, nhân vật, bối cảnh, toàn bộ hình và lời | Trùng lặp và bản quyền: không dùng lại cảnh quay, nhạc, tên thương hiệu, review của họ. Kiểm tra độ giống trước khi xuất. |
+| TH2 | Video top của đối thủ gián tiếp (khác sản phẩm, cùng công dụng) | Nỗi đau, cấu trúc, nhịp, kiểu hook | Phần cơ chế và phần demo sản phẩm, bằng chứng, offer | Claim không chuyển sang được: đối chiếu từng claim với SOP sản phẩm (A3). |
+| TH3 | Video top của ngành khác | Chỉ khung: nhịp cắt cảnh, cấu trúc cảm xúc, kiểu mở đầu | Toàn bộ nội dung: avatar, nỗi đau, cơ chế, bằng chứng | Lệch ngành: cách kể công dụng của thực phẩm chức năng thường không hợp hàng vật lý. Bắt buộc chấm độ phù hợp trước khi làm, ưu tiên mẫu từ thương hiệu bán hàng vật lý. |
+
+Đề xuất thêm, plan đánh giá có nên đưa vào:
+- **TH4 Nhân bản mẫu của chính mình đã ra đơn**: ba hướng là sửa điểm yếu theo số liệu (ví dụ ra đơn
+  tốt nhưng tỷ lệ giữ 3 giây đầu thấp thì thay hook), thay một yếu tố (nhân vật, bối cảnh, góc bán,
+  nỗi đau), hoặc giữ kịch bản đưa sang dạng video khác. Trước khi nhân bản phải nêu giả thuyết
+  yếu tố nào tạo ra kết quả.
+- **TH5 Ý tưởng gốc từ người mua**: từ review, bình luận, phỏng vấn người thật. Không có mẫu video,
+  nên phải ghép với một khuôn cấu trúc đã thắng trong kho quy chiếu.
+
+Với mỗi trường hợp, plan ghi: tiêu chí chọn mẫu, số mẫu tối thiểu, checklist phù hợp, checklist pháp lý,
+số biến thể sinh ra từ một mẫu, và cách đặt tên file để truy ngược về mẫu gốc.
+
+## E. Ads
+Plan phải trả lời bằng lập luận có nguồn (tài liệu chính thức của Meta, dữ liệu tài khoản của người dùng,
+ghi chú Off-fan được coi là giả thuyết), không trả lời chung chung:
+1. **Chiến dịch test ban đầu**: cấu trúc chiến dịch, bao nhiêu nhóm quảng cáo, mỗi nhóm bao nhiêu
+   creative, chia nhóm theo góc bán hay theo dạng video, ngân sách mỗi nhóm tính từ CPA hòa vốn ở A3,
+   mục tiêu tối ưu, quy ước đặt tên để truy về hook, khuôn và mẫu gốc.
+2. **Đánh giá sau bao nhiêu ngày**: mốc thời gian và mốc chi tiêu để đọc số, có tính tới việc một số
+   dạng (ví dụ drama dài) cần 2–3 ngày mới bắt đầu tiêu tiền.
+3. **Cây quyết định tắt, giữ, sửa, tăng**: ngưỡng cụ thể theo chi tiêu so với CPA hòa vốn, tỷ lệ nhấp,
+   thêm vào giỏ, bắt đầu thanh toán, mua. Bắt buộc có nhánh "tiêu tiền mà gần như không thêm vào giỏ"
+   → kiểm tra phễu và trang trước khi kết luận creative kém.
+4. **Lưu ý đọc số**: chỉ số giữ chân người xem không thay cho đơn hàng, có mẫu chỉ số đẹp nhưng không
+   ra đơn và ngược lại. Tính cả yếu tố mùa vụ. Kỳ vọng tỷ lệ thắng thấp (khoảng 1/20 đến 1/100 theo lời
+   kể), nên plan phải tính sản lượng creative cần có mỗi tuần.
+5. **Vòng phản hồi**: kết quả ads ghi ngược vào kho hook, rubric chấm điểm và SOP sản phẩm.
+6. **Quyền hạn**: agent chỉ đọc số và soạn đề xuất. Tạo, bật, tắt, đổi ngân sách chiến dịch đều cần
+   người duyệt từng lần.
+7. Đánh giá có nên thêm Google Ads để đón nhu cầu tìm kiếm khi đối thủ lớn đã chạy mạnh trên Meta.
+
+# KIẾN TRÚC CẦN ĐỀ XUẤT TRONG PLAN
+- Sơ đồ orchestrator và các subagent (gợi ý: product-scout, product-researcher, offer-analyst,
+  store-builder, hook-miner, copywriter, external-scorer, video-reverser, script-rewriter, director,
+  ads-analyst, evidence-auditor). Mỗi agent: nhiệm vụ, tool được phép, đầu vào, đầu ra, tiêu chí xong.
+- `evidence-auditor` chạy sau mọi agent tạo nội dung, có quyền chặn đầu ra thiếu bằng chứng.
+- Cấu trúc thư mục dữ liệu cho mỗi sản phẩm (research, sop, offer, hooks, scripts, storyboard, video,
+  ads, evidence) và sơ đồ dữ liệu của từng file chính.
+- Các cổng cần người duyệt: chọn sản phẩm, chốt offer, đăng store, duyệt storyboard lô đầu, tiêu tiền ads.
+- Bảng chọn repo cuối cùng: dùng gì, cho bước nào, cài thế nào, thay thế bằng gì nếu hỏng.
+- Ước tính chi phí vận hành cho một sản phẩm (token, tạo ảnh và video, công cụ trả phí).
+
+# ĐỊNH DẠNG PLAN ĐẦU RA
+Viết bằng tiếng Việt, markdown có cấu trúc, gồm đúng các phần:
+1. Hiện trạng (kết quả Bước 0, kèm bảng tool Gethookd)
+2. Kiến trúc và luồng dữ liệu
+3. Đặc tả từng agent/skill
+4. Quy chuẩn bằng chứng và rubric chấm điểm
+5. Quy trình video cho TH1–TH5
+6. Khung test ads và cây quyết định
+7. Lộ trình xây theo giai đoạn (mỗi giai đoạn có sản phẩm bàn giao và cách nghiệm thu bằng một
+   sản phẩm thật chạy thử từ đầu đến cuối)
+8. Rủi ro (chính sách quảng cáo, bản quyền, claim, mã bên thứ ba) và cách giảm
+9. Giả định còn treo và câu hỏi cần người dùng trả lời
+
+Mỗi quyết định trong plan ghi kèm bằng chứng hoặc nhãn `[GIẢ ĐỊNH]`.
+
+# CÂU HỎI MỞ (hỏi người dùng ở Bước 0 nếu chưa có câu trả lời)
+1. Tên chính xác và cách truy cập hai model chấm điểm (ChatGPT và Gemini): có API key hay dán tay?
+2. Đường dẫn file EB Workflow, và repo "omni-director" chính xác là repo nào?
+3. Thị trường, ngách đang nhắm, khoảng giá bán, ngân sách test cho mỗi sản phẩm, CPA mục tiêu?
+4. Đã có store Shopify và tài khoản quảng cáo chưa, agent được đọc số ads qua đâu?
+5. Công cụ tạo ảnh và video đang dùng, hạn mức chi mỗi video?
+6. Số người trong đội và ai duyệt ở từng cổng?
+7. Agent chạy ở đâu: Claude Code trên máy, hay cần chạy theo lịch?
+````
+
+---
+
+## 2. Danh mục repo đã kiểm tra số sao
+
+Số sao lấy từ GitHub search API ngày **25/12/2026**. Em mới xác nhận tên, số sao, ngày đẩy mã gần nhất, giấy phép và dòng mô tả; **chưa đọc README hay mã** của từng repo. Phần "dùng cho" là suy ra từ mô tả, phiên lập plan phải đọc lại (Bước 0.4).
+
+### 2.1 Research sản phẩm, đối thủ, khách hàng
+
+| Repo | Sao | Cập nhật | Giấy phép | Dùng cho |
+|---|---:|---|---|---|
+| [firecrawl/firecrawl](https://github.com/firecrawl/firecrawl) | 223.937 | 25/12/2026 | AGPL-3.0 | Cào và chuẩn hóa trang đối thủ, landing page |
+| [browser-use/browser-use](https://github.com/browser-use/browser-use) | 124.332 | 25/12/2026 | MIT | Agent điều khiển trình duyệt, đi thử phễu đối thủ |
+| [D4Vinci/Scrapling](https://github.com/D4Vinci/Scrapling) | 110.539 | 25/12/2026 | BSD-3 | Cào trang khó |
+| [unclecode/crawl4ai](https://github.com/unclecode/crawl4ai) | 89.408 | 25/12/2026 | Apache-2.0 | Cào và trích nội dung cho LLM |
+| [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | 41.454 | 23/12/2026 | Apache-2.0 | Chụp ảnh trang làm bằng chứng |
+| [assafelovic/gpt-researcher](https://github.com/assafelovic/gpt-researcher) | 31.332 | 19/12/2026 | Apache-2.0 | Research sâu có trích nguồn |
+| [dzhng/deep-research](https://github.com/dzhng/deep-research) | 20.013 | 24/12/2026 | MIT | Research lặp nhiều vòng, gọn nhẹ |
+| [ScrapeCreators/social-media-research-skills](https://github.com/ScrapeCreators/social-media-research-skills) | 10.133 | 11/12/2026 | MIT | Đào bình luận, bóc đối thủ, thư viện quảng cáo (bổ sung cho Gethookd) |
+| [Jakeschincariol/founder-skill](https://github.com/Jakeschincariol/founder-skill) | 7.105 | 07/10/2026 | MIT | Phản biện offer và mô hình trước khi làm |
+| [oxylabs/amazon-scraper](https://github.com/oxylabs/amazon-scraper) | 3.421 | 09/12/2026 | không ghi | Review Amazon (API trả phí, có dùng thử) |
+| [GeneralMills/pytrends](https://github.com/GeneralMills/pytrends) | 3.725 | 10/08/2024 | không rõ | Google Trends kiểm tra tính mùa vụ. Đã lâu không cập nhật, cần thử trước |
+
+### 2.2 Copy, hook, kịch bản và chấm điểm đa model
+
+| Repo | Sao | Cập nhật | Giấy phép | Dùng cho |
+|---|---:|---|---|---|
+| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | 68.423 | 22/12/2026 | MIT | Bộ skill copywriting, CRO trang, quảng cáo |
+| [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills) | 31.624 | 05/12/2026 | MIT | Thư viện skill lớn, chọn lọc phần marketing |
+| [Jakeschincariol/youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) | 11.557 | 16/09/2026 | MIT | 21 công thức hook có chấm điểm, tham khảo làm rubric |
+| [Ryze-AI-Adgent/marketing-engineering-skills](https://github.com/Ryze-AI-Adgent/marketing-engineering-skills) | 10.199 | 23/12/2026 | không ghi | 49 skill marketing (Google, Meta). Không có giấy phép, cân nhắc |
+| [zubair-trabzada/ai-marketing-claude](https://github.com/zubair-trabzada/ai-marketing-claude) | 3.066 | 02/03/2026 | MIT | Audit website, copy bằng subagent song song |
+| [BerriAI/litellm](https://github.com/BerriAI/litellm) | 65.976 | 25/12/2026 | không rõ | Một cổng gọi cả ChatGPT lẫn Gemini để chấm 2 lượt |
+| [promptfoo/promptfoo](https://github.com/promptfoo/promptfoo) | 28.860 | 25/12/2026 | MIT | Chạy rubric trên nhiều model, lưu điểm so sánh |
+| [karpathy/llm-council](https://github.com/karpathy/llm-council) | 27.931 | 22/11/2025 | không ghi | Mẫu "hội đồng model" chấm chéo |
+| [aiwithremy/claude-skills-llm-council](https://github.com/aiwithremy/claude-skills-llm-council) | 3.748 | 26/04/2026 | không ghi | Bản skill của mô hình hội đồng |
+| [hex/claude-council](https://github.com/hex/claude-council) | 1.010 | 10/12/2026 | MIT | Plugin hỏi nhiều agent cùng một câu, so cạnh nhau |
+
+### 2.3 Video: bóc mẫu, đạo diễn, storyboard, dựng
+
+| Repo | Sao | Cập nhật | Giấy phép | Dùng cho |
+|---|---:|---|---|---|
+| [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | 21.809 | 25/12/2026 | Apache-2.0 | **Bước 1**: bóc video mẫu theo từng cảnh và cách làm lại |
+| [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) | 218.296 | 22/12/2026 | Unlicense | Tải video mẫu |
+| [m-bain/whisperX](https://github.com/m-bain/whisperX) | 27.158 | 24/12/2026 | BSD-2 | Bóc lời thoại có mốc thời gian từng từ |
+| [Breakthrough/PySceneDetect](https://github.com/Breakthrough/PySceneDetect) | 5.890 | 23/12/2026 | BSD-3 | Tách cảnh |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | 113.728 | 25/12/2026 | Apache-2.0 | Dựng và làm lại video bằng agent |
+| [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | 81.480 | 25/12/2026 | giấy phép riêng | Dựng video bằng code. Công ty dùng thương mại cần xem giấy phép |
+| [browser-use/video-use](https://github.com/browser-use/video-use) | 32.756 | 08/10/2026 | MIT | Cắt ghép video bằng hội thoại |
+| [dexhunter/seedance2-skill](https://github.com/dexhunter/seedance2-skill) | 4.710 | 19/09/2026 | MIT | Viết prompt Seedance |
+| [UnderleveledBuilder/awesome-short-drama-skills](https://github.com/UnderleveledBuilder/awesome-short-drama-skills) | 3.728 | 22/12/2026 | CC0 | Tuyển tập skill làm drama: kịch bản, phân cảnh, prompt video |
+| [LearnPrompt/awesome-seedance](https://github.com/LearnPrompt/awesome-seedance) | 2.935 | 25/12/2026 | MIT | Hơn 1.000 ca prompt có dẫn nguồn bài gốc |
+| [dacnay816y62-hub/cinema-dna-21x9x3](https://github.com/dacnay816y62-hub/cinema-dna-21x9x3) | 1.804 | 02/12/2026 | không ghi | Skill đạo diễn hình ảnh, phân cảnh |
+| [smixs/visual-skills](https://github.com/smixs/visual-skills) | 1.032 | 14/12/2026 | CC-BY-4.0 | Skill đạo diễn: dàn cảnh, dựng, cú pháp prompt |
+| [tomatoparkdao/omniailab-ai-director](https://github.com/tomatoparkdao/omniailab-ai-director) | 528 | 16/10/2026 | MIT | **Ứng viên cho "omni-director"**: skill đạo diễn toàn quy trình từ kịch bản đến thành phẩm. Cần anh xác nhận |
+| [liyue-aigc/seedance-2-5-video-director](https://github.com/liyue-aigc/seedance-2-5-video-director) | 983 | 26/08/2026 | MIT | Dự phòng: đạo diễn Seedance 2.5, khóa nhân vật, nối cảnh |
+| [wuwangzhang1216/DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL) | 571 | 24/12/2026 | MIT | Dự phòng: danh sách cảnh, prompt khung hình chính |
+| [kunchenguid/reav](https://github.com/kunchenguid/reav) | 432 | 17/12/2026 | MIT | Dự phòng cho rea-video: bóc hook, nhịp, dựng, âm thanh |
+
+### 2.4 Ads
+
+| Repo | Sao | Cập nhật | Giấy phép | Dùng cho |
+|---|---:|---|---|---|
+| [AgriciDaniel/claude-ads](https://github.com/AgriciDaniel/claude-ads) | 12.037 | 13/12/2026 | MIT | Skill vận hành và audit quảng cáo trả phí trên 12 nền tảng |
+| [irinabuht12-oss/google-ads-meta-ads-mcp](https://github.com/irinabuht12-oss/google-ads-meta-ads-mcp) | 9.855 | 27/10/2026 | MIT | MCP Google Ads, Meta Ads, GA4. Tác giả cá nhân, rà mã kỹ trước khi cấp token |
+| [pipeboard-co/meta-ads-mcp](https://github.com/pipeboard-co/meta-ads-mcp) | 1.418 | 01/12/2026 | giấy phép riêng | MCP Meta Ads để đọc số chiến dịch |
+| [googleads/google-ads-mcp](https://github.com/googleads/google-ads-mcp) | 1.347 | 18/12/2026 | Apache-2.0 | MCP Google Ads chính chủ |
+| [mathiaschu/meta-ads-analyzer](https://github.com/mathiaschu/meta-ads-analyzer) | 485 | 24/12/2026 | MIT | Dưới 1.000 sao. Phân tích giai đoạn học, hiệu ứng phân tách |
+
+### 2.5 Store Shopify, landing page, website
+
+| Repo | Sao | Cập nhật | Giấy phép | Dùng cho |
+|---|---:|---|---|---|
+| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 171.374 | 25/12/2026 | MIT | Skill thiết kế giao diện |
+| [shadcn-ui/ui](https://github.com/shadcn-ui/ui) | 131.598 | 25/12/2026 | MIT | Thành phần giao diện cho website ngoài Shopify |
+| [anthropics/skills](https://github.com/anthropics/skills) | 212.172 | 22/12/2026 | không ghi | Skill chính chủ, có phần thiết kế frontend |
+| [Shopify/liquid](https://github.com/Shopify/liquid) | 11.946 | 23/12/2026 | MIT | Ngôn ngữ template của theme |
+| [Shopify/dawn](https://github.com/Shopify/dawn) | 3.129 | 11/12/2026 | giấy phép riêng | Theme tham chiếu để sửa section |
+| [Shopify/hydrogen](https://github.com/Shopify/hydrogen) | 2.197 | 24/12/2026 | MIT | Storefront tự dựng, chỉ khi cần vượt giới hạn theme |
+| [Shopify/horizon](https://github.com/Shopify/horizon) | 498 | 14/12/2026 | giấy phép riêng | Dưới 1.000 sao nhưng là theme chính chủ mới |
+| [Shopify/cli](https://github.com/Shopify/cli) | 788 | 24/12/2026 | MIT | Dưới 1.000 sao nhưng là công cụ chính chủ để đẩy theme |
+
+Sẵn có, không cần repo: Shopify MCP và GemPages MCP (dựng trang, phễu upsell sau mua, A/B test, bản đồ nhiệt).
+
+### 2.6 Nền tảng xây agent
+
+| Repo | Sao | Cập nhật | Giấy phép | Dùng cho |
+|---|---:|---|---|---|
+| [obra/superpowers](https://github.com/obra/superpowers) | 343.605 | 24/12/2026 | MIT | Khung skill và quy trình làm việc cho agent |
+| [n8n-io/n8n](https://github.com/n8n-io/n8n) | 215.515 | 25/12/2026 | fair-code | Chạy theo lịch, nối các bước ngoài Claude Code |
+| [github/spec-kit](https://github.com/github/spec-kit) | 156.928 | 24/12/2026 | MIT | Viết đặc tả trước khi xây |
+| [wshobson/agents](https://github.com/wshobson/agents) | 44.108 | 25/12/2026 | MIT | Mẫu subagent và plugin |
+| [anthropics/claude-agent-sdk-python](https://github.com/anthropics/claude-agent-sdk-python) | 8.861 | 24/12/2026 | MIT | Khi cần chạy agent ngoài Claude Code |
+
+### 2.7 Lưu ý khi dùng danh mục
+
+- Số sao không chứng minh chất lượng hay độ an toàn. Vài repo tăng sao rất nhanh trong thời gian ngắn, phải đọc mã trước khi cài.
+- Repo không ghi giấy phép thì về mặt pháp lý chưa được cấp quyền dùng lại, chỉ nên tham khảo ý tưởng.
+- Không tìm thấy repo nào trên 1.000 sao cho ba việc: dựng landing page Shopify bằng agent, tạo quảng cáo UGC cho sản phẩm, và agent dropshipping trọn gói. Ba việc này dựa vào MCP sẵn có và skill tự viết.
+
+---
+
+## 3. Điểm cần anh xác nhận trước khi chạy
+
+1. **Gethookd MCP** chưa đăng nhập trong phiên soạn prompt này, nên em chưa xem được danh sách tool. Prompt vì thế yêu cầu agent tự liệt kê tool ở Bước 0 thay vì viết sẵn tên tool.
+2. **"omni-director"**: ứng viên khớp nhất là `tomatoparkdao/omniailab-ai-director` (528 sao). Nếu anh dùng repo khác thì sửa lại ở mục 2.3.
+3. **Tên hai model chấm điểm**: em không xác minh được tên model anh nêu, nên prompt để dạng "model do người dùng chỉ định" và hỏi lại ở Bước 0.
+4. **File EB Workflow** nằm trên máy anh, em chưa đọc được.
+5. Các con số trong ghi chú Off-fan là lời kể, chưa có báo cáo ads đối chiếu. Prompt coi chúng là giả thuyết khởi điểm.
