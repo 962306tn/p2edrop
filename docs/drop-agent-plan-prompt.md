@@ -105,7 +105,7 @@ Làm đủ các việc sau rồi mới viết plan. Ghi kết quả vào phần 
 
 ## D. Xử lý lại video
 Chuỗi công cụ: **rea-video** bóc video mẫu theo từng cảnh → **EB Workflow** (file trên máy) viết lại
-kịch bản → **omni-director** sửa kịch bản thành brief đạo diễn, tạo storyboard, tạo video.
+kịch bản → **omni-director** (`tomatoparkdao/omniailab-ai-director`) sửa kịch bản thành brief đạo diễn, tạo storyboard, tạo video.
 Plan phải ghi rõ đầu vào, đầu ra, định dạng file trung gian giữa ba bước, và ai duyệt ở đâu.
 
 Quy tắc sản xuất (giả thuyết khởi điểm từ Off-fan, cần ghi thành skill riêng cho từng dạng video):
@@ -183,7 +183,7 @@ Mỗi quyết định trong plan ghi kèm bằng chứng hoặc nhãn `[GIẢ Đ
 
 # CÂU HỎI MỞ (hỏi người dùng ở Bước 0 nếu chưa có câu trả lời)
 1. Tên chính xác và cách truy cập hai model chấm điểm (ChatGPT và Gemini): có API key hay dán tay?
-2. Đường dẫn file EB Workflow, và repo "omni-director" chính xác là repo nào?
+2. Đường dẫn file EB Workflow? ("omni-director" là repo `tomatoparkdao/omniailab-ai-director`.)
 3. Thị trường, ngách đang nhắm, khoảng giá bán, ngân sách test cho mỗi sản phẩm, CPA mục tiêu?
 4. Đã có store Shopify và tài khoản quảng cáo chưa, agent được đọc số ads qua đâu?
 5. Công cụ tạo ảnh và video đang dùng, hạn mức chi mỗi video?
@@ -244,7 +244,7 @@ Số sao lấy từ GitHub search API ngày **25/12/2026**. Em mới xác nhận
 | [LearnPrompt/awesome-seedance](https://github.com/LearnPrompt/awesome-seedance) | 2.935 | 25/12/2026 | MIT | Hơn 1.000 ca prompt có dẫn nguồn bài gốc |
 | [dacnay816y62-hub/cinema-dna-21x9x3](https://github.com/dacnay816y62-hub/cinema-dna-21x9x3) | 1.804 | 02/12/2026 | không ghi | Skill đạo diễn hình ảnh, phân cảnh |
 | [smixs/visual-skills](https://github.com/smixs/visual-skills) | 1.032 | 14/12/2026 | CC-BY-4.0 | Skill đạo diễn: dàn cảnh, dựng, cú pháp prompt |
-| [tomatoparkdao/omniailab-ai-director](https://github.com/tomatoparkdao/omniailab-ai-director) | 528 | 16/10/2026 | MIT | **Ứng viên cho "omni-director"**: skill đạo diễn toàn quy trình từ kịch bản đến thành phẩm. Cần anh xác nhận |
+| [tomatoparkdao/omniailab-ai-director](https://github.com/tomatoparkdao/omniailab-ai-director) | 528 | 16/10/2026 | MIT | **Bước 3 ("omni-director", đã xác nhận)**: skill đạo diễn toàn quy trình từ kịch bản đến thành phẩm |
 | [liyue-aigc/seedance-2-5-video-director](https://github.com/liyue-aigc/seedance-2-5-video-director) | 983 | 26/08/2026 | MIT | Dự phòng: đạo diễn Seedance 2.5, khóa nhân vật, nối cảnh |
 | [wuwangzhang1216/DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL) | 571 | 24/12/2026 | MIT | Dự phòng: danh sách cảnh, prompt khung hình chính |
 | [kunchenguid/reav](https://github.com/kunchenguid/reav) | 432 | 17/12/2026 | MIT | Dự phòng cho rea-video: bóc hook, nhịp, dựng, âm thanh |
@@ -295,7 +295,7 @@ Sẵn có, không cần repo: Shopify MCP và GemPages MCP (dựng trang, phễu
 ## 3. Điểm cần anh xác nhận trước khi chạy
 
 1. **Gethookd MCP** chưa đăng nhập trong phiên soạn prompt này, nên em chưa xem được danh sách tool. Prompt vì thế yêu cầu agent tự liệt kê tool ở Bước 0 thay vì viết sẵn tên tool.
-2. **"omni-director"**: ứng viên khớp nhất là `tomatoparkdao/omniailab-ai-director` (528 sao). Nếu anh dùng repo khác thì sửa lại ở mục 2.3.
+2. **"omni-director"**: đã xác nhận là `tomatoparkdao/omniailab-ai-director` (528 sao).
 3. **Tên hai model chấm điểm**: em không xác minh được tên model anh nêu, nên prompt để dạng "model do người dùng chỉ định" và hỏi lại ở Bước 0.
 4. **File EB Workflow** nằm trên máy anh, em chưa đọc được.
 5. Các con số trong ghi chú Off-fan là lời kể, chưa có báo cáo ads đối chiếu. Prompt coi chúng là giả thuyết khởi điểm.
