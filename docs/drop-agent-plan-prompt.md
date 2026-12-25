@@ -1,6 +1,6 @@
 # Prompt lập plan: Agent vận hành dropshipping (research → store → creative → video → ads)
 
-> Cách dùng: mở một phiên Claude Code mới **trên máy có Gethookd MCP đã đăng nhập và có file EB Workflow**, bật plan mode, dán nguyên khối trong mục [1](#1-prompt-dán-nguyên-khối-này). Mục [2](#2-danh-mục-repo-đã-kiểm-tra-số-sao) là danh mục repo kèm số sao để prompt tham chiếu. Mục [3](#3-điểm-cần-anh-xác-nhận-trước-khi-chạy) là những chỗ còn phải xác nhận.
+> Cách dùng: mở một phiên Claude Code mới **trên máy có Gethookd MCP đã đăng nhập và có file EB Workflow**, bật plan mode, dán nguyên khối trong mục [1](#1-prompt-dán-nguyên-khối-này). Mục [2](#2-danh-mục-repo-đã-kiểm-tra-số-sao) là danh mục repo kèm số sao để prompt tham chiếu. Mục [3](#3-hiện-trạng-và-điểm-còn-mở) là hiện trạng và những chỗ còn mở.
 
 ---
 
@@ -12,6 +12,14 @@ Bạn là kiến trúc sư hệ thống agent cho một đội dropshipping ch�
 Nhiệm vụ của phiên này: **chỉ lập plan** để xây một hệ agent (1 orchestrator + các subagent/skill)
 phục vụ toàn bộ công việc drop. Chưa viết code, chưa cài gì, chưa chạy ads, chưa đăng gì lên store.
 Plan phải đủ chi tiết để một phiên khác thực thi từng giai đoạn mà không cần hỏi lại.
+
+# BỐI CẢNH ĐÃ CHỐT
+- Thị trường: **Mỹ (US)**, quảng cáo Meta, store Shopify.
+- Ngân sách test: **50 USD cho mỗi sản phẩm** (hiểu là tổng cho một lượt test; hỏi lại nếu người dùng
+  nói là theo ngày).
+- Model chấm điểm: **GPT-6.3 Astra** (OpenAI) và **Gemini 4 Carbon** (Google).
+- Chuỗi video: rea-video → EB Concept Extraction Workflow → omniailab-ai-director.
+- Chưa chốt: ngách, khoảng giá bán. Hỏi ở Bước 0.
 
 # NGUYÊN TẮC SỐ 1: MỌI THỨ PHẢI CÓ BẰNG CHỨNG
 Áp dụng cho cả plan lẫn hệ agent sau này, nghiêm nhất với content (copy, hook, kịch bản, landing page).
@@ -40,15 +48,24 @@ Làm đủ các việc sau rồi mới viết plan. Ghi kết quả vào phần 
 2. **MCP và skill đang có sẵn**: kiểm tra Shopify MCP, GemPages MCP, các skill về video
    (reverse video, story-ad-rebuild, pipeline UGC, VidLab), skill phân tích Meta Ads, skill viết copy.
    Thứ gì đã có thì dùng lại, không xây trùng.
-3. **File trên máy**: tìm file "EB Workflow" (hỏi người dùng đường dẫn nếu không thấy), đọc toàn bộ,
-   tóm tắt nó làm gì, đầu vào, đầu ra. Đọc ghi chú Off-fan 19/12/2026.
-4. **Repo**: với mỗi repo trong danh mục đính kèm, đọc README và cấu trúc thư mục, xác nhận lại số sao,
+3. **Tài liệu của người dùng**: đọc Google Doc "EB CONCEPT EXTRACTION WORKFLOW" qua Google Drive
+   (tìm theo tên, hoặc xin người dùng đường dẫn) và ghi chú Off-fan 19/12/2026. Mục D đã tóm tắt
+   EB Workflow, nhưng phải đọc bản gốc vì đó mới là nguồn chuẩn.
+4. **Hai model chấm điểm**: kiểm tra theo thứ tự, dừng ở cách đầu tiên dùng được:
+   (1) MCP hoặc connector nào gọi được ChatGPT và Gemini;
+   (2) biến môi trường `OPENAI_API_KEY` và `GEMINI_API_KEY`, gọi thử mỗi model một câu ngắn;
+   (3) một cổng gộp có cả hai model (một key duy nhất);
+   (4) không có gì thì dùng chế độ dán tay: agent xuất file chấm điểm theo mẫu cố định, người dùng dán
+   vào ChatGPT và Gemini rồi dán kết quả JSON trở lại.
+   Trước khi dùng, mở tài liệu chính thức của OpenAI và Google để xác nhận mã model còn đúng.
+   Không ghi key vào file, lệnh hay hội thoại.
+5. **Repo**: với mỗi repo trong danh mục đính kèm, đọc README và cấu trúc thư mục, xác nhận lại số sao,
    ngày cập nhật gần nhất, giấy phép, và nó thật sự làm được gì. Ghi rõ repo nào dùng, dùng phần nào,
    repo nào loại và lý do. Ưu tiên trên 1.000 sao hoặc đang tăng nhanh; repo dưới 1.000 sao chỉ dùng
    khi không có lựa chọn tốt hơn và phải ghi lý do.
    An toàn: skill/MCP của bên thứ ba là mã lạ. Đọc mã trước khi cài, không cấp token tài khoản
    quảng cáo hay quyền ghi store cho MCP chưa rà soát, số sao không thay cho việc rà soát.
-5. **Hỏi người dùng** (dùng công cụ hỏi, gộp tối đa 4 câu một lượt) những gì còn thiếu trong mục
+6. **Hỏi người dùng** (dùng công cụ hỏi, gộp tối đa 4 câu một lượt) những gì còn thiếu trong mục
    "Câu hỏi mở" ở cuối prompt này. Không tự điền thay.
 
 # PHẠM VI HỆ AGENT CẦN LẬP PLAN
@@ -94,19 +111,50 @@ Làm đủ các việc sau rồi mới viết plan. Ghi kết quả vào phần 
    dừng lướt trong 3 giây, gọi đúng người, rõ nỗi đau, cụ thể và có chứng cứ, tự nhiên như người thật nói,
    khớp với khuôn đã thắng, đúng chính sách quảng cáo, khớp với landing page.
 5. **Chấm 2 lượt bằng 2 model ngoài, độc lập với model viết**:
-   - Lượt 1: model ChatGPT do người dùng chỉ định chấm theo rubric, trả điểm từng tiêu chí và lý do.
+   - Lượt 1: **GPT-6.3 Astra** (mã API `gpt-6.3-astra`) chấm theo rubric, trả điểm từng tiêu chí và lý do.
    - Sửa theo nhận xét.
-   - Lượt 2: model Gemini do người dùng chỉ định chấm bản đã sửa, không cho xem điểm lượt 1.
+   - Lượt 2: **Gemini 4 Carbon** (mã `gemini-4-carbon`, cần xác nhận trên tài liệu của Google) chấm bản
+     đã sửa, không cho xem điểm lượt 1.
    - Giữ lại bản đạt ngưỡng ở cả hai lượt. Hai model lệch nhau quá ngưỡng thì chuyển người duyệt.
    - Lưu toàn bộ điểm và lý do vào hồ sơ. Điểm của model là bộ lọc trước khi test, không phải bằng
      chứng thắng: chỉ số liệu ads mới xác nhận. Plan phải có bước đối chiếu điểm model với kết quả ads
      để hiệu chỉnh rubric.
-   - Plan nêu rõ cách gọi hai model (API qua cổng chung hay người dùng dán tay) theo câu trả lời ở Bước 0.
+   - Cả hai lượt dùng cùng một prompt chấm, cùng rubric, đầu ra JSON cùng cấu trúc, để so được với nhau.
+   - Plan nêu rõ cách gọi hai model theo kết quả kiểm tra ở Bước 0 (mục 4), kèm chi phí ước tính mỗi lô.
+   - Lưu ý: Prompt 3–5 của EB Workflow đã có một vòng tự chấm bằng chính model viết. Vòng đó không thay
+     cho hai lượt chấm ngoài; hai lượt chấm ngoài chạy sau khi EB Workflow xong.
 
 ## D. Xử lý lại video
 Chuỗi công cụ: **rea-video** bóc video mẫu theo từng cảnh → **EB Workflow** (file trên máy) viết lại
 kịch bản → **omni-director** (`tomatoparkdao/omniailab-ai-director`) sửa kịch bản thành brief đạo diễn, tạo storyboard, tạo video.
 Plan phải ghi rõ đầu vào, đầu ra, định dạng file trung gian giữa ba bước, và ai duyệt ở đâu.
+
+**EB Concept Extraction Workflow** (tóm tắt từ Google Doc của người dùng, đọc ngày 25/12/2026):
+- Điều kiện trước: hồ sơ sản phẩm đã có sẵn làm ngữ cảnh, gồm thương hiệu, cơ chế, avatar,
+  cụm nỗi đau và mong muốn, lời khách hàng nguyên văn, chi tiết sản phẩm. Đây chính là đầu ra của A2 và A3,
+  nên A2 và A3 phải xong trước khi chạy bước này.
+- Bước chuẩn bị: dùng Gemini chép lại toàn bộ lời thoại của video mẫu, rồi tự soát lại.
+- Prompt 1, bóc concept: phân loại dạng ad (kể chuyện dài, giảng cơ chế, so sánh và xử lý phản đối,
+  ngắn dưới 20 giây, dẫn bằng offer), bóc 7 thành phần tâm lý (cảm xúc mở đầu, chuyển đổi niềm tin,
+  vòng tò mò, cách lộ cơ chế, nhịp và leo thang, mức nhận biết, hóa giải phản đối), đặt tên concept,
+  lập blueprint đánh số từng beat kèm thời lượng. Dừng lại hỏi xác nhận, chưa viết kịch bản.
+- Prompt 2, viết kịch bản theo khung: giữ đúng từng beat, đúng thứ tự, đúng thời lượng; chỉ thay nội
+  dung bằng dữ liệu trong hồ sơ sản phẩm, không bịa claim hay bằng chứng. Ra 3 hook cùng loại với hook
+  gốc và 1 thân bài. Lời nói tự nhiên, dễ đọc ở mức lớp 6. Chỉ ghi chỉ dẫn hình khi mẫu gốc dựa vào hình.
+- Prompt 3, tối ưu hook: chấm từng hook so với hook gốc, sửa bản dưới 10 điểm, chờ duyệt.
+- Prompt 4, tối ưu từng beat: so từng beat với beat gốc, từng beat một, chờ duyệt mỗi beat.
+- Prompt 5, soát lần cuối: chấm tổng, kiểm độ trung thành với khung gốc, chuyển tiếp, lặp từ, thời lượng,
+  tối đa 7 việc cần sửa, kết luận ĐẠT hay KHÔNG ĐẠT để sản xuất.
+
+Điểm plan phải giải quyết khi đưa EB Workflow vào agent:
+- EB Workflow bóc từ lời thoại; rea-video bóc từ hình theo từng cảnh. Plan định nghĩa cách ghép hai
+  nguồn thành một blueprint chung (beat ↔ cảnh ↔ mốc thời gian) để omni-director dùng được.
+- EB Workflow được viết cho người duyệt từng bước. Plan chỉ rõ điểm dừng nào giữ cho người
+  (ít nhất: xác nhận concept sau Prompt 1, khóa hook sau Prompt 3) và điểm nào agent tự đi tiếp.
+- EB Workflow yêu cầu giữ nguyên khung. Điều này hợp TH1 và TH2. Với TH3 phải qua cổng chấm độ phù hợp
+  trước; không đạt thì không chạy Prompt 2.
+- Quy tắc "không bịa" của EB Workflow nối thẳng vào sổ bằng chứng: mỗi beat ghi `evidence_id` cho nội
+  dung đã thay vào.
 
 Quy tắc sản xuất (giả thuyết khởi điểm từ Off-fan, cần ghi thành skill riêng cho từng dạng video):
 - Brief ghi hành động, nét mặt, bối cảnh theo mốc thời gian. 20 giây đầu chia mỗi 5 giây,
@@ -137,6 +185,27 @@ Với mỗi trường hợp, plan ghi: tiêu chí chọn mẫu, số mẫu tối
 số biến thể sinh ra từ một mẫu, và cách đặt tên file để truy ngược về mẫu gốc.
 
 ## E. Ads
+Ràng buộc: thị trường Mỹ, **50 USD cho một lượt test sản phẩm**. Với mức này, lượt test đầu là
+**test sàng lọc**: đủ để loại creative và trang yếu, không đủ để kết luận sản phẩm thắng hay thua.
+
+Khung khởi điểm dưới đây là `[GIẢ ĐỊNH]`. Plan phải kiểm lại bằng tài liệu Meta và số liệu tài khoản
+của người dùng, rồi giữ, sửa hoặc thay:
+- **Cấu trúc**: 1 chiến dịch, 1 nhóm quảng cáo, nhắm rộng toàn Mỹ, tối ưu theo lượt mua.
+  Không chia nhiều nhóm vì 50 USD chia ra thì mỗi nhóm không đủ dữ liệu để đọc.
+- **Creative**: 3–4 video trong nhóm đó, mỗi video một góc bán hoặc một hook khác nhau rõ rệt,
+  cùng một landing page và một offer, để khác biệt kết quả quy được về creative.
+- **Ngân sách và thời gian**: 25 USD mỗi ngày trong 2 ngày. Đọc số khi tiêu hết 50 USD hoặc sau 48 giờ.
+  Dạng drama dài có thể đến ngày thứ hai mới tiêu tiền, nên không tắt trong 24 giờ đầu trừ khi lỗi.
+- **Đọc gì**: nếu CPA hòa vốn (A3) từ 25 USD trở lên thì 50 USD mua được nhiều nhất 1–2 đơn, số đơn
+  lúc này là nhiễu. Đọc theo thứ tự: chi phí mỗi lượt thêm vào giỏ, chi phí mỗi lượt bắt đầu thanh toán,
+  tỷ lệ nhấp, tỷ lệ giữ 3 giây đầu; có đơn là tín hiệu cộng thêm.
+- **Ba kết cục**: (1) có đơn hoặc chi phí thêm vào giỏ trong ngưỡng → sang vòng 2 với ngân sách lớn hơn
+  do người dùng duyệt, kèm 3–5 biến thể của creative tốt nhất; (2) có nhấp nhưng gần như không thêm vào
+  giỏ → lỗi ở trang hoặc offer, đi lại phễu, sửa tiêu đề, không kết luận creative kém;
+  (3) không ai nhấp → lỗi ở hook, thay hook, giữ thân bài.
+- Plan phải đặt ngưỡng bằng số cho từng kết cục, tính từ giá bán và CPA hòa vốn, và nói rõ mức ngân
+  sách tối thiểu để có kết luận về sản phẩm (ghi chú Off-fan nhắc mức 200–300 USD, là lời kể).
+
 Plan phải trả lời bằng lập luận có nguồn (tài liệu chính thức của Meta, dữ liệu tài khoản của người dùng,
 ghi chú Off-fan được coi là giả thuyết), không trả lời chung chung:
 1. **Chiến dịch test ban đầu**: cấu trúc chiến dịch, bao nhiêu nhóm quảng cáo, mỗi nhóm bao nhiêu
@@ -182,9 +251,9 @@ Viết bằng tiếng Việt, markdown có cấu trúc, gồm đúng các phần
 Mỗi quyết định trong plan ghi kèm bằng chứng hoặc nhãn `[GIẢ ĐỊNH]`.
 
 # CÂU HỎI MỞ (hỏi người dùng ở Bước 0 nếu chưa có câu trả lời)
-1. Tên chính xác và cách truy cập hai model chấm điểm (ChatGPT và Gemini): có API key hay dán tay?
-2. Đường dẫn file EB Workflow? ("omni-director" là repo `tomatoparkdao/omniailab-ai-director`.)
-3. Thị trường, ngách đang nhắm, khoảng giá bán, ngân sách test cho mỗi sản phẩm, CPA mục tiêu?
+1. 50 USD là tổng cho một lượt test hay mỗi ngày? Nếu lượt sàng lọc đạt thì vòng 2 được tối đa bao nhiêu?
+2. Ngách đang nhắm và khoảng giá bán?
+3. Hồ sơ sản phẩm cho EB Workflow (thương hiệu, cơ chế, avatar, lời khách hàng) đã có chưa hay agent dựng từ đầu?
 4. Đã có store Shopify và tài khoản quảng cáo chưa, agent được đọc số ads qua đâu?
 5. Công cụ tạo ảnh và video đang dùng, hạn mức chi mỗi video?
 6. Số người trong đội và ai duyệt ở từng cổng?
@@ -195,7 +264,7 @@ Mỗi quyết định trong plan ghi kèm bằng chứng hoặc nhãn `[GIẢ Đ
 
 ## 2. Danh mục repo đã kiểm tra số sao
 
-Số sao lấy từ GitHub search API ngày **25/12/2026**. Em mới xác nhận tên, số sao, ngày đẩy mã gần nhất, giấy phép và dòng mô tả; **chưa đọc README hay mã** của từng repo. Phần "dùng cho" là suy ra từ mô tả, phiên lập plan phải đọc lại (Bước 0.4).
+Số sao lấy từ GitHub search API ngày **25/12/2026**. Em mới xác nhận tên, số sao, ngày đẩy mã gần nhất, giấy phép và dòng mô tả; **chưa đọc README hay mã** của từng repo. Phần "dùng cho" là suy ra từ mô tả, phiên lập plan phải đọc lại (Bước 0.5).
 
 ### 2.1 Research sản phẩm, đối thủ, khách hàng
 
@@ -292,10 +361,11 @@ Sẵn có, không cần repo: Shopify MCP và GemPages MCP (dựng trang, phễu
 
 ---
 
-## 3. Điểm cần anh xác nhận trước khi chạy
+## 3. Hiện trạng và điểm còn mở
 
-1. **Gethookd MCP** chưa đăng nhập trong phiên soạn prompt này, nên em chưa xem được danh sách tool. Prompt vì thế yêu cầu agent tự liệt kê tool ở Bước 0 thay vì viết sẵn tên tool.
+1. **Gethookd MCP** chưa đăng nhập trong phiên soạn prompt này, nên em chưa xem được danh sách tool. Prompt yêu cầu agent tự liệt kê tool ở Bước 0 thay vì viết sẵn tên tool.
 2. **"omni-director"**: đã xác nhận là `tomatoparkdao/omniailab-ai-director` (528 sao).
-3. **Tên hai model chấm điểm**: em không xác minh được tên model anh nêu, nên prompt để dạng "model do người dùng chỉ định" và hỏi lại ở Bước 0.
-4. **File EB Workflow** nằm trên máy anh, em chưa đọc được.
-5. Các con số trong ghi chú Off-fan là lời kể, chưa có báo cáo ads đối chiếu. Prompt coi chúng là giả thuyết khởi điểm.
+3. **Hai model chấm điểm**: GPT-6.3 Astra, mã API `gpt-6.3-astra` theo tài liệu của OpenAI. Gemini 4 Carbon, mã `gemini-4-carbon` theo các cổng API bên thứ ba; em chưa đối chiếu được với tài liệu chính thức của Google. Phiên soạn prompt này không gọi được model nào trong hai model: không có key, không có MCP tương ứng, và mạng của phiên chặn máy chủ OpenAI. Prompt vì thế giao việc kiểm tra và gọi thử cho Bước 0.
+4. **EB Workflow**: đã đọc Google Doc và tóm tắt vào mục D của prompt. Đường dẫn không ghi ở đây vì repo này công khai.
+5. **Ngân sách 50 USD**: prompt coi là tổng cho một lượt test sàng lọc. Khung test trong mục E là giả định khởi điểm, chưa kiểm bằng số liệu tài khoản.
+6. Các con số trong ghi chú Off-fan là lời kể, chưa có báo cáo ads đối chiếu. Prompt coi chúng là giả thuyết khởi điểm.
